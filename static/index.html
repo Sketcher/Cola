@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="sk"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Akcie na kolu</title>
+<link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icon.svg">
+<meta name="theme-color" content="#14181f">
+<style>
+:root{--bg:#eef1f4;--ink:#14181f;--mute:#5b6572;--card:#fff;--line:#d5dbe2;--coke:#e3262e;--pepsi:#1d5bd6;--tag:#ffd83d;--ok:#1a7f4b;--bad:#b3261e}
+@media(prefers-color-scheme:dark){:root{--bg:#10141a;--ink:#f1f3f6;--mute:#9aa4b1;--card:#1a2029;--line:#2b3440}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:env(safe-area-inset-top) 0 40px}
+main{max-width:760px;margin:0 auto;padding:0 16px}
+header{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;padding:24px 0 12px}
+h1{margin:0;font-size:1.7rem;letter-spacing:-.02em;line-height:1.1}
+.sub{color:var(--mute);font-size:.85rem;margin-top:4px}
+button{font:inherit;cursor:pointer}
+#refresh{display:flex;align-items:center;gap:8px;background:var(--ink);color:var(--bg);border:0;border-radius:12px;padding:11px 16px;font-weight:600;min-width:150px;justify-content:center}
+#refresh:disabled{opacity:.7;cursor:wait}
+.spin{width:16px;height:16px;border:2.5px solid currentColor;border-right-color:transparent;border-radius:50%;animation:s .7s linear infinite;display:none}
+.busy .spin{display:block}@keyframes s{to{transform:rotate(360deg)}}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.chip{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:6px 13px;font-size:.88rem}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.stores{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 18px;font-size:.78rem}
+.st{padding:3px 9px;border-radius:6px;background:var(--card);border:1px solid var(--line)}
+.st.ok{border-left:4px solid var(--ok)}.st.bad{border-left:4px solid var(--bad)}
+.deal{display:grid;grid-template-columns:8px 1fr auto;background:var(--card);border-radius:14px;overflow:hidden;margin-bottom:12px;border:1px solid var(--line)}
+.bar{background:var(--coke)}.deal.pepsi .bar{background:var(--pepsi)}
+.body{padding:14px 14px 12px}
+.store{font-weight:700;font-size:1.05rem}
+.name{color:var(--mute);font-size:.88rem;margin:2px 0 8px}
+.meta{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.size{font-weight:600;font-size:.82rem;border:1.5px solid currentColor;border-radius:6px;padding:1px 7px;color:var(--coke)}.pepsi .size{color:var(--pepsi)}
+.dates{font-size:.85rem}
+.left{font-size:.8rem;color:var(--mute)}.left.soon{color:var(--bad);font-weight:600}
+.price{background:var(--tag);color:#14181f;display:flex;align-items:center;justify-content:center;padding:0 16px;font-weight:800;font-size:1.35rem;min-width:96px;text-align:center;font-variant-numeric:tabular-nums}
+.empty{text-align:center;color:var(--mute);padding:48px 12px}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translate(-50%,40px);background:var(--ink);color:var(--bg);padding:11px 18px;border-radius:12px;opacity:0;transition:.25s;max-width:90vw;text-align:center;font-size:.92rem;pointer-events:none}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+@media(prefers-reduced-motion:reduce){*{animation-duration:0s!important;transition:none!important}}
+:focus-visible{outline:3px solid var(--pepsi);outline-offset:2px}
+</style></head><body><main>
+<header>
+ <div><h1>Akcie na kolu</h1><div class="sub" id="upd">Načítavam…</div></div>
+ <button id="refresh"><span class="spin"></span><span id="rl">Aktualizovať</span></button>
+</header>
+<div class="chips" id="f-brand"></div>
+<div class="chips" id="f-size"></div>
+<div class="stores" id="stores"></div>
+<div id="list"></div>
+</main><div id="toast" role="status"></div>
+<script>
+const $=s=>document.querySelector(s);
+let snap={deals:[],status:[]},fb='',fs='';
+const fmt=d=>{const[y,m,x]=d.split('-');return `${+x}. ${+m}.`};
+const days=d=>Math.round((new Date(d+'T23:59:59')-new Date())/864e5);
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('show'),3500)}
+function chips(id,opts,get,set){const el=$(id);el.innerHTML='';opts.forEach(([v,l])=>{const b=document.createElement('button');b.className='chip';b.textContent=l;b.setAttribute('aria-pressed',get()===v);b.onclick=()=>{set(v);render()};el.append(b)})}
+function render(){
+  chips('#f-brand',[['','Všetko'],['Coca-Cola','Coca-Cola'],['Pepsi','Pepsi']],()=>fb,v=>fb=v);
+  chips('#f-size',[['','Obe veľkosti'],['1,5 l','1,5 l'],['2 l','2 l']],()=>fs,v=>fs=v);
+  $('#upd').textContent=snap.updated?`Naposledy aktualizované ${snap.updated}`:'Zatiaľ bez dát';
+  $('#stores').innerHTML=snap.status.map(s=>`<span class="st ${s.ok?'ok':'bad'}" title="${s.message}">${s.store}: ${s.ok?s.count:'chyba'}</span>`).join('');
+  const L=snap.deals.filter(d=>(!fb||d.brand===fb)&&(!fs||d.size===fs));
+  $('#list').innerHTML=L.length?L.map(d=>{const n=days(d.valid_to);
+    return `<a class="deal ${d.brand==='Pepsi'?'pepsi':''}" href="${d.url}" target="_blank" rel="noopener" style="text-decoration:none;color:inherit">
+    <div class="bar"></div><div class="body"><div class="store">${d.store}</div><div class="name">${d.brand} · ${d.product}</div>
+    <div class="meta"><span class="size">${d.size}</span><span class="dates">Platí ${fmt(d.valid_from)} – ${fmt(d.valid_to)} ${d.valid_to.slice(0,4)}</span>
+    <span class="left ${n<=1?'soon':''}">${n<=0?'posledný deň':n===1?'ešte 1 deň':'ešte '+n+' dní'}</span></div></div>
+    <div class="price">${d.price||'—'}</div></a>`}).join('')
+    :`<div class="empty">${snap.updated?'Teraz nie je žiadna aktuálna akcia, ktorá vyhovuje filtru.':'Stlač Aktualizovať.'}</div>`;
+}
+async function load(){try{snap=await (await fetch('/api/deals')).json()}catch{toast('Server je nedostupný')}render()}
+$('#refresh').onclick=async()=>{
+  const b=$('#refresh');b.disabled=true;b.classList.add('busy');$('#rl').textContent='Aktualizujem…';
+  try{const r=await fetch('/api/refresh',{method:'POST'});snap=await r.json();
+    const bad=snap.status.filter(s=>!s.ok);
+    toast(bad.length?`Hotovo: ${snap.deals.length} akcií, chyba: ${bad.map(s=>s.store).join(', ')}`:`Hotovo: ${snap.deals.length} aktuálnych akcií`)}
+  catch{toast('Aktualizácia zlyhala. Skús znova.')}
+  b.disabled=false;b.classList.remove('busy');$('#rl').textContent='Aktualizovať';render()};
+if('serviceWorker'in navigator)navigator.serviceWorker.register('/sw.js');
+load();setInterval(load,300000);
+</script></body></html>
