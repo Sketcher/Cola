@@ -35,6 +35,8 @@ button{font:inherit;cursor:pointer}
 .dates{font-size:.85rem}
 .left{font-size:.8rem;color:var(--mute)}.left.soon{color:var(--bad);font-weight:600}
 .price{background:var(--tag);color:#14181f;display:flex;align-items:center;justify-content:center;padding:0 16px;font-weight:800;font-size:1.35rem;min-width:96px;text-align:center;font-variant-numeric:tabular-nums}
+details{margin-top:24px;color:var(--mute);font-size:.8rem}pre{white-space:pre-wrap;word-break:break-all}
+.warn{font-size:.8rem;color:var(--bad)}
 .empty{text-align:center;color:var(--mute);padding:48px 12px}
 #toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translate(-50%,40px);background:var(--ink);color:var(--bg);padding:11px 18px;border-radius:12px;opacity:0;transition:.25s;max-width:90vw;text-align:center;font-size:.92rem;pointer-events:none}
 #toast.show{opacity:1;transform:translate(-50%,0)}
@@ -49,6 +51,7 @@ button{font:inherit;cursor:pointer}
 <div class="chips" id="f-size"></div>
 <div class="stores" id="stores"></div>
 <div id="list"></div>
+<details id="diag"><summary>Diagnostika (čo sa podarilo stiahnuť)</summary><pre id="dlog"></pre></details>
 </main><div id="toast" role="status"></div>
 <script>
 const $=s=>document.querySelector(s);
@@ -62,12 +65,13 @@ function render(){
   chips('#f-size',[['','Obe veľkosti'],['1,5 l','1,5 l'],['2 l','2 l']],()=>fs,v=>fs=v);
   $('#upd').textContent=snap.updated?`Naposledy aktualizované ${snap.updated}`:'Zatiaľ bez dát';
   $('#stores').innerHTML=snap.status.map(s=>`<span class="st ${s.ok?'ok':'bad'}" title="${s.message}">${s.store}: ${s.ok?s.count:'chyba'}</span>`).join('');
+  $('#dlog').textContent=snap.status.map(s=>s.store+' — '+s.message+'\n'+s.log.join('\n')).join('\n\n');
   const L=snap.deals.filter(d=>(!fb||d.brand===fb)&&(!fs||d.size===fs));
-  $('#list').innerHTML=L.length?L.map(d=>{const n=days(d.valid_to);
+  $('#list').innerHTML=L.length?L.map(d=>{const n=d.dated?days(d.valid_to):0;
     return `<a class="deal ${d.brand==='Pepsi'?'pepsi':''}" href="${d.url}" target="_blank" rel="noopener" style="text-decoration:none;color:inherit">
-    <div class="bar"></div><div class="body"><div class="store">${d.store}</div><div class="name">${d.brand} · ${d.product}</div>
-    <div class="meta"><span class="size">${d.size}</span><span class="dates">Platí ${fmt(d.valid_from)} – ${fmt(d.valid_to)} ${d.valid_to.slice(0,4)}</span>
-    <span class="left ${n<=1?'soon':''}">${n<=0?'posledný deň':n===1?'ešte 1 deň':'ešte '+n+' dní'}</span></div></div>
+    <div class="bar"></div><div class="body"><div class="store">${d.store}</div><div class="name">${d.product}</div>
+    <div class="meta"><span class="size">${d.size}</span>${d.dated?`<span class="dates">Platí ${fmt(d.valid_from)} – ${fmt(d.valid_to)} ${d.valid_to.slice(0,4)}</span>
+    <span class="left ${n<=1?'soon':''}">${n<=0?'posledný deň':n===1?'ešte 1 deň':'ešte '+n+' dní'}</span>`:'<span class="warn">Dátum platnosti sa nepodarilo zistiť</span>'}</div></div>
     <div class="price">${d.price||'—'}</div></a>`}).join('')
     :`<div class="empty">${snap.updated?'Teraz nie je žiadna aktuálna akcia, ktorá vyhovuje filtru.':'Stlač Aktualizovať.'}</div>`;
 }

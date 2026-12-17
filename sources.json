@@ -1,6 +1,6 @@
 [
-  {"store":"Billa","url":"https://www.kaufino.com/sk/billa","item":"[data-testid='offer'], .offer, article","name":"h2, h3, .title, a","price":".price, [class*='price']","dates":"[class*='valid'], time, [class*='date']"},
-  {"store":"Kaufland","url":"https://www.kaufino.com/sk/kaufland","item":"[data-testid='offer'], .offer, article","name":"h2, h3, .title, a","price":".price, [class*='price']","dates":"[class*='valid'], time, [class*='date']"},
-  {"store":"Tesco","url":"https://www.kaufino.com/sk/tesco","item":"[data-testid='offer'], .offer, article","name":"h2, h3, .title, a","price":".price, [class*='price']","dates":"[class*='valid'], time, [class*='date']"},
-  {"store":"Lidl","url":"https://www.kaufino.com/sk/lidl","item":"[data-testid='offer'], .offer, article","name":"h2, h3, .title, a","price":".price, [class*='price']","dates":"[class*='valid'], time, [class*='date']"}
+  {"store":"Billa","pages":["https://www.billa.sk/letaky","https://www.billa.sk/akciove-ponuky"]},
+  {"store":"Kaufland","pages":["https://www.kaufland.sk/letaky.html","https://www.kaufland.sk/aktualna-ponuka.html"]},
+  {"store":"Tesco","pages":["https://tesco.sk/akciove-ponuky","https://tesco.sk/akciove-ponuky/letaky"]},
+  {"store":"Lidl","pages":["https://www.lidl.sk/c/letaky/s10013623","https://www.lidl.sk/"]}
 ]
